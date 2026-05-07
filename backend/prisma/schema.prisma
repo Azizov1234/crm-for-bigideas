@@ -1,0 +1,280 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+}
+
+enum PaymentCategory {
+  CARD
+  CASH
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+enum StudentBillStatus {
+  UNPAID
+  PARTIAL
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+enum ExpenseCategory {
+  RENT
+  UTILITIES
+  SUPPLIES
+  MAINTENANCE
+  OTHER
+  REFUND
+}
+
+enum ProductCategory {
+  BOOK
+  PEN
+  NOTEBOOK
+  STATIONERY
+  UNIFORM
+  OTHER
+}
+
+enum SalaryType {
+  FIXED
+  PERCENTAGE
+  MIXED
+}
+
+model User {
+  id           BigInt        @id @default(autoincrement())
+  username     String        @unique
+  password     String
+  role         Role
+  branchId     BigInt?
+  deleted      Boolean       @default(false)
+  createdAt    DateTime      @default(now()) @map("created_at")
+  branch       Branch?       @relation(fields: [branchId], references: [id])
+  refreshToken RefreshToken?
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id         BigInt   @id @default(autoincrement())
+  token      String   @unique
+  userId     BigInt   @unique @map("user_id")
+  expiryDate DateTime @map("expiry_date")
+  createdAt  DateTime @default(now()) @map("created_at")
+  user       User     @relation(fields: [userId], references: [id])
+
+  @@map("refresh_tokens")
+}
+
+model Branch {
+  id                    BigInt                 @id @default(autoincrement())
+  name                  String
+  address               String?
+  createdAt             DateTime               @default(now()) @map("created_at")
+  users                 User[]
+  students              Student[]
+  teachers              Teacher[]
+  groups                Group[]
+  attendances           Attendance[]
+  payments              Payment[]
+  studentBills          StudentBill[]
+  expenses              Expense[]
+  productSales          ProductSale[]
+  teacherSalaryPayments TeacherSalaryPayment[]
+
+  @@map("branches")
+}
+
+model Student {
+  id                BigInt        @id @default(autoincrement())
+  firstName         String        @map("first_name")
+  lastName          String        @map("last_name")
+  phoneNumber       String?       @map("phone_number")
+  parentPhoneNumber String?       @map("parent_phone_number")
+  branchId          BigInt        @map("branch_id")
+  deleted           Boolean       @default(false)
+  paymentDayOfMonth Int?          @map("payment_day_of_month")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  branch            Branch        @relation(fields: [branchId], references: [id])
+  enrollments       Enrollment[]
+  attendances       Attendance[]
+  payments          Payment[]
+  bills             StudentBill[]
+  productSales      ProductSale[]
+
+  @@map("students")
+}
+
+model Teacher {
+  id             BigInt                 @id @default(autoincrement())
+  firstName      String                 @map("first_name")
+  lastName       String                 @map("last_name")
+  phoneNumber    String?                @map("phone_number")
+  email          String?
+  branchId       BigInt                 @map("branch_id")
+  deleted        Boolean                @default(false)
+  createdAt      DateTime               @default(now()) @map("created_at")
+  branch         Branch                 @relation(fields: [branchId], references: [id])
+  groups         Group[]
+  salaryPayments TeacherSalaryPayment[]
+
+  @@map("teachers")
+}
+
+model Group {
+  id          BigInt        @id @default(autoincrement())
+  name        String
+  description String?
+  teacherId   BigInt?       @map("teacher_id")
+  branchId    BigInt        @map("branch_id")
+  startTime   String?       @map("start_time")
+  endTime     String?       @map("end_time")
+  daysOfWeek  String?       @map("days_of_week")
+  deleted     Boolean       @default(false)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  teacher     Teacher?      @relation(fields: [teacherId], references: [id])
+  branch      Branch        @relation(fields: [branchId], references: [id])
+  enrollments Enrollment[]
+  attendances Attendance[]
+  payments    Payment[]
+  bills       StudentBill[]
+
+  @@map("groups")
+}
+
+model Enrollment {
+  id                  BigInt   @id @default(autoincrement())
+  studentId           BigInt   @map("student_id")
+  groupId             BigInt   @map("group_id")
+  tuitionFee          Decimal  @map("tuition_fee") @db.Decimal(10, 2)
+  teacherSalaryAmount Decimal? @map("teacher_salary_amount") @db.Decimal(10, 2)
+  enrolledAt          DateTime @default(now()) @map("enrolled_at") @db.Date
+  student             Student  @relation(fields: [studentId], references: [id])
+  group               Group    @relation(fields: [groupId], references: [id])
+
+  @@unique([studentId, groupId])
+  @@map("enrollments")
+}
+
+model Attendance {
+  id             BigInt           @id @default(autoincrement())
+  studentId      BigInt           @map("student_id")
+  groupId        BigInt           @map("group_id")
+  attendanceDate DateTime         @map("attendance_date") @db.Date
+  status         AttendanceStatus
+  note           String?
+  branchId       BigInt           @map("branch_id")
+  createdAt      DateTime         @default(now()) @map("created_at")
+  student        Student          @relation(fields: [studentId], references: [id])
+  group          Group            @relation(fields: [groupId], references: [id])
+  branch         Branch           @relation(fields: [branchId], references: [id])
+
+  @@unique([studentId, groupId, attendanceDate])
+  @@map("attendances")
+}
+
+model Payment {
+  id             BigInt          @id @default(autoincrement())
+  studentId      BigInt          @map("student_id")
+  groupId        BigInt          @map("group_id")
+  billId         BigInt?         @map("bill_id")
+  amount         Decimal         @db.Decimal(10, 2)
+  description    String?
+  category       PaymentCategory @default(CASH)
+  status         PaymentStatus   @default(COMPLETED)
+  branchId       BigInt          @map("branch_id")
+  paymentDate    DateTime?       @map("payment_date") @db.Date
+  paymentDueDate DateTime?       @map("payment_due_date") @db.Date
+  createdAt      DateTime        @default(now()) @map("created_at")
+  student        Student         @relation(fields: [studentId], references: [id])
+  group          Group           @relation(fields: [groupId], references: [id])
+  branch         Branch          @relation(fields: [branchId], references: [id])
+  bill           StudentBill?    @relation(fields: [billId], references: [id])
+
+  @@map("payments")
+}
+
+model StudentBill {
+  id         BigInt            @id @default(autoincrement())
+  studentId  BigInt            @map("student_id")
+  groupId    BigInt            @map("group_id")
+  branchId   BigInt            @map("branch_id")
+  year       Int
+  month      Int
+  amountDue  Decimal           @map("amount_due") @db.Decimal(10, 2)
+  amountPaid Decimal           @default(0) @map("amount_paid") @db.Decimal(10, 2)
+  dueDate    DateTime?         @map("due_date") @db.Date
+  status     StudentBillStatus @default(UNPAID)
+  createdAt  DateTime          @default(now()) @map("created_at")
+  updatedAt  DateTime          @updatedAt @map("updated_at")
+  student    Student           @relation(fields: [studentId], references: [id])
+  group      Group             @relation(fields: [groupId], references: [id])
+  branch     Branch            @relation(fields: [branchId], references: [id])
+  payments   Payment[]
+
+  @@unique([studentId, groupId, year, month])
+  @@map("student_bills")
+}
+
+model Expense {
+  id          BigInt          @id @default(autoincrement())
+  description String?
+  amount      Decimal         @db.Decimal(10, 2)
+  category    ExpenseCategory
+  branchId    BigInt          @map("branch_id")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  branch      Branch          @relation(fields: [branchId], references: [id])
+
+  @@map("expenses")
+}
+
+model ProductSale {
+  id          BigInt          @id @default(autoincrement())
+  productName String          @map("product_name")
+  description String?
+  quantity    Int
+  unitPrice   Decimal         @map("unit_price") @db.Decimal(10, 2)
+  totalAmount Decimal         @map("total_amount") @db.Decimal(10, 2)
+  category    ProductCategory
+  branchId    BigInt          @map("branch_id")
+  studentId   BigInt?         @map("student_id")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  branch      Branch          @relation(fields: [branchId], references: [id])
+  student     Student?        @relation(fields: [studentId], references: [id])
+
+  @@map("product_sales")
+}
+
+model TeacherSalaryPayment {
+  id          BigInt   @id @default(autoincrement())
+  teacherId   BigInt   @map("teacher_id")
+  year        Int
+  month       Int
+  amount      Decimal  @db.Decimal(10, 2)
+  description String?
+  branchId    BigInt   @map("branch_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  teacher     Teacher  @relation(fields: [teacherId], references: [id])
+  branch      Branch   @relation(fields: [branchId], references: [id])
+
+  @@map("teacher_salary_payments")
+}

@@ -48,8 +48,7 @@ const Groups = () => {
       toast.success("Guruh yaratildi");
     },
     onError: (error) => {
-      console.error("Guruh yaratishda xatolik:", error);
-      toast.error(error.response?.data?.message || 'Xatolik yuz berdi');
+toast.error(error.response?.data?.message || 'Xatolik yuz berdi');
     }
   });
 
@@ -60,8 +59,7 @@ const Groups = () => {
       toast.success("Guruh yangilandi");
     },
     onError: (error) => {
-      console.error("Guruh yangilashda xatolik:", error);
-      toast.error(error.response?.data?.message || 'Xatolik yuz berdi');
+toast.error(error.response?.data?.message || 'Xatolik yuz berdi');
     }
   });
 
@@ -106,8 +104,7 @@ const Groups = () => {
       }
       setIsModalOpen(false);
     } catch (error) {
-      console.error("Formani saqlashda catch xatosi:", error);
-      // Toast xabar mutation onError da chiqadi, lekin bu yerda ham qolishi mumkin agar mutation ishlamasa
+// Toast xabar mutation onError da chiqadi, lekin bu yerda ham qolishi mumkin agar mutation ishlamasa
       if (!error.response) {
           toast.error('Xatolik yuz berdi');
       }
@@ -359,3 +356,4 @@ const Groups = () => {
 };
 
 export default Groups;
+

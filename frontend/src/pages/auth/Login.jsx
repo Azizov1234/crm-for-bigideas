@@ -23,9 +23,20 @@ const Login = () => {
     if (result.success) {
       // Kichik delay - state yangilanishi uchun
       setTimeout(() => {
-        // Rol asosida yo'naltirilish
-        const userRole = localStorage.getItem('user') ? JSON.parse(localStorage.getItem('user')).role : 'ADMIN';
-        const redirectPath = userRole === 'SUPER_ADMIN' ? '/users' : '/dashboard';
+        // Rol asosida yo'naltirilish (faqat backenddan kelgan real user ma'lumoti bilan)
+        let redirectPath = '/dashboard';
+        const userRaw = localStorage.getItem('user');
+
+        if (userRaw) {
+          try {
+            const parsedUser = JSON.parse(userRaw);
+            if (parsedUser?.role === 'SUPER_ADMIN') {
+              redirectPath = '/users';
+            }
+          } catch (parseError) {
+}
+        }
+
         navigate(redirectPath, { replace: true });
       }, 100);
     }
@@ -137,3 +148,4 @@ const Login = () => {
 };
 
 export default Login;
+

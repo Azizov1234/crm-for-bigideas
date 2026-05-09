@@ -59,8 +59,6 @@ const Reports = () => {
   const { data: reportData, isLoading: loading } = useQuery({
     queryKey: ['reports', activeTab, startDate, endDate, effectiveBranchId],
     queryFn: async () => {
-      if (user?.role === 'SUPER_ADMIN' && !effectiveBranchId) return null;
-
       const params = {
         startDate,
         endDate,
@@ -123,7 +121,7 @@ const Reports = () => {
 
       return null;
     },
-    enabled: !!startDate && !!endDate && !!effectiveBranchId,
+    enabled: !!startDate && !!endDate && !!user,
   });
 
   return (
@@ -146,7 +144,7 @@ const Reports = () => {
                   onChange={(e) => setSelectedBranchId(e.target.value)}
                   className="cursor-pointer pl-10 pr-3 py-2 border border-gray-300 rounded-lg text-sm w-full outline-none focus:ring-2 focus:ring-blue-500 appearance-none bg-white"
                 >
-                  <option value="">Filialni tanlang</option>
+                  <option value="">Barcha filiallar</option>
                   {branches?.map((branch) => (
                     <option key={branch.id} value={branch.id}>
                       {branch.name}
@@ -204,8 +202,6 @@ const Reports = () => {
       {/* Content */}
       {loading ? (
         <div className="text-center py-12 text-gray-500">Yuklanmoqda...</div>
-      ) : !reportData && user?.role === 'SUPER_ADMIN' && !selectedBranchIdNum ? (
-          <div className="text-center py-12 text-gray-500">Hisobotlarni ko'rish uchun filialni tanlang</div>
       ) : !reportData ? (
           <div className="text-center py-12 text-gray-500">Ma'lumot topilmadi</div>
       ) : (

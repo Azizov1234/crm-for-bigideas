@@ -18,8 +18,7 @@ const Layout = () => {
     const resetTimer = () => {
       if (logoutTimer) clearTimeout(logoutTimer);
       logoutTimer = setTimeout(() => {
-        console.log('User inactive for too long, logging out...');
-        logout();
+logout();
       }, TIMEOUT);
     };
 
@@ -69,3 +68,4 @@ const Layout = () => {
 };
 
 export default Layout;
+

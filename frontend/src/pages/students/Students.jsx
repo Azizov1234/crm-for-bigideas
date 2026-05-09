@@ -150,8 +150,7 @@ const Students = () => {
       }
       setIsModalOpen(false);
     } catch (error) {
-      console.error('Error saving student:', error);
-      const errorMsg = error.response?.data?.message || 'Xatolik yuz berdi';
+const errorMsg = error.response?.data?.message || 'Xatolik yuz berdi';
       setFormError(errorMsg);
       toast.error(errorMsg);
     }
@@ -163,8 +162,7 @@ const Students = () => {
         await deleteMutation.mutateAsync(id);
         toast.success("O'quvchi muvaffaqiyatli o'chirildi");
       } catch (error) {
-        console.error('Error deleting student:', error);
-        toast.error(error.response?.data?.message || 'Xatolik yuz berdi');
+toast.error(error.response?.data?.message || 'Xatolik yuz berdi');
         const errorMessage = error.response?.data?.message || 'Xatolik yuz berdi';
         
         // Agar to'lovlar bilan bog'liq xatolik bo'lsa
@@ -419,3 +417,4 @@ const Students = () => {
 };
 
 export default Students;
+

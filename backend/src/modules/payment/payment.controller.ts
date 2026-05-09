@@ -2,6 +2,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   ParseEnumPipe,
   Param,
@@ -10,7 +11,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
-import { PaymentCategory } from '@prisma/client';
+import { PaymentCategory, Role } from '@prisma/client';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { AuthGuard } from '../../common/guards/jwt-auth.guard';
@@ -35,6 +36,24 @@ export class PaymentController {
     private readonly studentService: StudentsService,
     private readonly branchAccessService: BranchAccessService,
   ) {}
+
+  private async resolveBranchScope(username: string, requestedBranchId: number | undefined) {
+    if (requestedBranchId !== undefined) {
+      await this.branchAccessService.assertBranchAccess(username, requestedBranchId);
+      return requestedBranchId;
+    }
+
+    const currentUser = await this.branchAccessService.getCurrentUserByUsername(username);
+    if (currentUser.role === Role.SUPER_ADMIN) {
+      return null;
+    }
+
+    if (currentUser.branchId === null) {
+      throw new ForbiddenException('Admin user is not assigned to a branch');
+    }
+
+    return Number(currentUser.branchId);
+  }
 
   @Get()
   async getPaymentsByBranch(
@@ -81,14 +100,14 @@ export class PaymentController {
 
   @Get('by-date-range')
   async getPaymentsByDateRange(
-    @Query('branchId', ParsePositiveIntPipe) branchId: number,
+    @Query('branchId', ParseOptionalPositiveIntPipe) branchId: number | undefined,
     @Query('startDate', ParseDatePipe) startDate: Date,
     @Query('endDate', ParseDatePipe) endDate: Date,
     @CurrentUser('username') username: string,
   ) {
-    await this.branchAccessService.assertBranchAccess(username, branchId);
+    const resolvedBranchId = await this.resolveBranchScope(username, branchId);
     ensureValidDateRange(startDate, endDate);
-    return this.paymentService.getPaymentsByDateRange(branchId, startDate, endDate);
+    return this.paymentService.getPaymentsByDateRange(resolvedBranchId, startDate, endDate);
   }
 
   @Get('by-month')

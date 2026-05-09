@@ -7,8 +7,7 @@ export const getUserBranchId = () => {
         // Handle both camelCase and snake_case depending on API response format
         return user.branchId || user.branch_id || user.branchID;
     } catch (error) {
-        console.error('Error getting branch ID:', error);
-        return null;
+return null;
     }
 };
 
@@ -56,3 +55,4 @@ export const formatDateTime = (dateString) => {
         minute: '2-digit'
     }).format(date);
 };
+

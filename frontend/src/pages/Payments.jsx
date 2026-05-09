@@ -54,8 +54,7 @@ const Payments = () => {
         const response = await studentsApi.getAll({ year: selectedYear, month: selectedMonth });
         return response.data;
       } catch (error) {
-        console.warn("To'lov ma'lumotlarini olishda xatolik:", error);
-        return [];
+return [];
       }
     },
   });
@@ -72,8 +71,7 @@ const Payments = () => {
                    setFormData(prev => ({ ...prev, groupId: response.data[0].id }));
               }
           } catch (error) {
-              console.error("Error fetching student groups", error);
-              setStudentGroups([]);
+setStudentGroups([]);
           }
       } else {
           setStudentGroups([]);
@@ -148,9 +146,7 @@ const Payments = () => {
         await createMutation.mutateAsync(payload);
         setIsModalOpen(false);
     } catch (error) {
-      console.error('Error saving payment:', error);
-      console.error('Error response:', error.response?.data);
-      alert('Xatolik yuz berdi: ' + (error.response?.data?.message || error.message));
+alert('Xatolik yuz berdi: ' + (error.response?.data?.message || error.message));
     }
   };
 
@@ -657,3 +653,4 @@ const Payments = () => {
 };
 
 export default Payments;
+

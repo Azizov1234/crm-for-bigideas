@@ -8,6 +8,14 @@ import { CreatePaymentDto } from './dto/payment.dto';
 export class PaymentService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private branchWhere(branchId: number | null) {
+    if (branchId === null) {
+      return {};
+    }
+
+    return { branchId: BigInt(branchId) };
+  }
+
   async getPaymentsByBranch(branchId: number) {
     const payments = await this.prisma.payment.findMany({
       where: { branchId: BigInt(branchId) },
@@ -177,7 +185,7 @@ export class PaymentService {
     }
   }
 
-  async getPaymentsByDateRange(branchId: number, startDate: Date, endDate: Date) {
+  async getPaymentsByDateRange(branchId: number | null, startDate: Date, endDate: Date) {
     const start = new Date(startDate);
     start.setUTCHours(0, 0, 0, 0);
     const end = new Date(endDate);
@@ -185,7 +193,7 @@ export class PaymentService {
 
     const payments = await this.prisma.payment.findMany({
       where: {
-        branchId: BigInt(branchId),
+        ...this.branchWhere(branchId),
         createdAt: { gte: start, lte: end },
       },
       include: { student: true, group: true, branch: true },

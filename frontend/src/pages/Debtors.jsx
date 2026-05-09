@@ -629,7 +629,27 @@ const Debtors = () => {
   const generateMutation = useMutation({
     mutationFn: (payload) => studentBillsApi.generateBills(payload),
     onSuccess: (response) => {
-      toast.success(`${response.data.createdCount} ta oylik hisob yaratildi`);
+      const data = response?.data ?? {};
+      const createdCount = Number(data.createdCount ?? 0);
+      const totalCandidates = Number(data.totalCandidates ?? 0);
+      const skippedCount = Math.max(0, totalCandidates - createdCount);
+
+      if (totalCandidates === 0) {
+        toast('Aktiv o‘quvchi-guruh enrollment topilmadi. Shu sabab 0 ta hisob yaratildi.', {
+          icon: 'ℹ️',
+        });
+      } else if (createdCount === 0) {
+        toast('Bu oy uchun hisoblar allaqachon yaratilgan. Yangi yozuv qo‘shilmadi.', {
+          icon: 'ℹ️',
+        });
+      } else if (skippedCount > 0) {
+        toast.success(
+          `${createdCount} ta yangi hisob yaratildi, ${skippedCount} tasi oldin yaratilgan.`,
+        );
+      } else {
+        toast.success(`${createdCount} ta oylik hisob yaratildi`);
+      }
+
       setIsGenerateOpen(false);
       queryClient.invalidateQueries({ queryKey: ['debtors'] });
       queryClient.invalidateQueries({ queryKey: ['debtors-stats'] });

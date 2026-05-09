@@ -43,8 +43,7 @@ const StudentDetails = () => {
         setGroups(studentRes.data?.groups || []);
         setPaymentHistory(paymentsRes.data || []);
       } catch (err) {
-        console.error(err);
-        toast.error("Maʼlumotlarni yuklashda xatolik");
+toast.error("Maʼlumotlarni yuklashda xatolik");
       } finally {
         setLoading(false);
       }
@@ -328,3 +327,4 @@ const StudentDetails = () => {
 };
 
 export default StudentDetails;
+

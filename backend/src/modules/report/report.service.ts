@@ -7,6 +7,14 @@ import { toNumber } from '../../common/utils/format.util';
 export class ReportService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private branchWhere(branchId: number | null) {
+    if (branchId === null) {
+      return {};
+    }
+
+    return { branchId: BigInt(branchId) };
+  }
+
   private dayRange(date: Date) {
     const start = new Date(date);
     start.setUTCHours(0, 0, 0, 0);
@@ -21,9 +29,9 @@ export class ReportService {
     return { start, end };
   }
 
-  private completedPaymentRangeWhere(branchId: number, start: Date, end: Date) {
+  private completedPaymentRangeWhere(branchId: number | null, start: Date, end: Date) {
     return {
-      branchId: BigInt(branchId),
+      ...this.branchWhere(branchId),
       status: PaymentStatus.COMPLETED,
       OR: [
         { paymentDate: { gte: start, lte: end } },
@@ -35,17 +43,17 @@ export class ReportService {
     };
   }
 
-  async getDailyExpenseReport(branchId: number, date: Date) {
+  async getDailyExpenseReport(branchId: number | null, date: Date) {
     const { start, end } = this.dayRange(date);
 
     const regularExpenses = await this.prisma.expense.aggregate({
       _sum: { amount: true },
-      where: { branchId: BigInt(branchId), createdAt: { gte: start, lte: end } },
+      where: { ...this.branchWhere(branchId), createdAt: { gte: start, lte: end } },
     });
 
     const salaryExpenses = await this.prisma.teacherSalaryPayment.aggregate({
       _sum: { amount: true },
-      where: { branchId: BigInt(branchId), createdAt: { gte: start, lte: end } },
+      where: { ...this.branchWhere(branchId), createdAt: { gte: start, lte: end } },
     });
 
     const regular = toNumber(regularExpenses._sum.amount ?? 0);
@@ -61,17 +69,17 @@ export class ReportService {
     };
   }
 
-  async getMonthlyExpenseReport(branchId: number, year: number, month: number) {
+  async getMonthlyExpenseReport(branchId: number | null, year: number, month: number) {
     const { start, end } = this.monthRange(year, month);
 
     const regularExpenses = await this.prisma.expense.aggregate({
       _sum: { amount: true },
-      where: { branchId: BigInt(branchId), createdAt: { gte: start, lte: end } },
+      where: { ...this.branchWhere(branchId), createdAt: { gte: start, lte: end } },
     });
 
     const salaryExpenses = await this.prisma.teacherSalaryPayment.aggregate({
       _sum: { amount: true },
-      where: { branchId: BigInt(branchId), year, month },
+      where: { ...this.branchWhere(branchId), year, month },
     });
 
     const regular = toNumber(regularExpenses._sum.amount ?? 0);
@@ -88,7 +96,7 @@ export class ReportService {
     };
   }
 
-  async getExpenseRangeReport(branchId: number, startDate: Date, endDate: Date) {
+  async getExpenseRangeReport(branchId: number | null, startDate: Date, endDate: Date) {
     const start = new Date(startDate);
     start.setUTCHours(0, 0, 0, 0);
     const end = new Date(endDate);
@@ -96,12 +104,12 @@ export class ReportService {
 
     const regularExpenses = await this.prisma.expense.aggregate({
       _sum: { amount: true },
-      where: { branchId: BigInt(branchId), createdAt: { gte: start, lte: end } },
+      where: { ...this.branchWhere(branchId), createdAt: { gte: start, lte: end } },
     });
 
     const salaryExpenses = await this.prisma.teacherSalaryPayment.aggregate({
       _sum: { amount: true },
-      where: { branchId: BigInt(branchId), createdAt: { gte: start, lte: end } },
+      where: { ...this.branchWhere(branchId), createdAt: { gte: start, lte: end } },
     });
 
     const regular = toNumber(regularExpenses._sum.amount ?? 0);
@@ -118,15 +126,15 @@ export class ReportService {
     };
   }
 
-  async getAllTimeExpenseReport(branchId: number) {
+  async getAllTimeExpenseReport(branchId: number | null) {
     const regularExpenses = await this.prisma.expense.aggregate({
       _sum: { amount: true },
-      where: { branchId: BigInt(branchId) },
+      where: { ...this.branchWhere(branchId) },
     });
 
     const salaryExpenses = await this.prisma.teacherSalaryPayment.aggregate({
       _sum: { amount: true },
-      where: { branchId: BigInt(branchId) },
+      where: { ...this.branchWhere(branchId) },
     });
 
     const regular = toNumber(regularExpenses._sum.amount ?? 0);
@@ -141,7 +149,7 @@ export class ReportService {
     };
   }
 
-  async getFinancialSummary(branchId: number, year: number, month: number) {
+  async getFinancialSummary(branchId: number | null, year: number, month: number) {
     const { start, end } = this.monthRange(year, month);
 
     const studentPayments = await this.prisma.payment.aggregate({
@@ -151,17 +159,17 @@ export class ReportService {
 
     const productSales = await this.prisma.productSale.aggregate({
       _sum: { totalAmount: true },
-      where: { branchId: BigInt(branchId), createdAt: { gte: start, lte: end } },
+      where: { ...this.branchWhere(branchId), createdAt: { gte: start, lte: end } },
     });
 
     const regularExpenses = await this.prisma.expense.aggregate({
       _sum: { amount: true },
-      where: { branchId: BigInt(branchId), createdAt: { gte: start, lte: end } },
+      where: { ...this.branchWhere(branchId), createdAt: { gte: start, lte: end } },
     });
 
     const salaryPayments = await this.prisma.teacherSalaryPayment.aggregate({
       _sum: { amount: true },
-      where: { branchId: BigInt(branchId), year, month },
+      where: { ...this.branchWhere(branchId), year, month },
     });
 
     const student = toNumber(studentPayments._sum.amount ?? 0);
@@ -187,7 +195,7 @@ export class ReportService {
     };
   }
 
-  async getFinancialSummaryRange(branchId: number, startDate: Date, endDate: Date) {
+  async getFinancialSummaryRange(branchId: number | null, startDate: Date, endDate: Date) {
     const start = new Date(startDate);
     start.setUTCHours(0, 0, 0, 0);
     const end = new Date(endDate);
@@ -200,17 +208,17 @@ export class ReportService {
 
     const productSales = await this.prisma.productSale.aggregate({
       _sum: { totalAmount: true },
-      where: { branchId: BigInt(branchId), createdAt: { gte: start, lte: end } },
+      where: { ...this.branchWhere(branchId), createdAt: { gte: start, lte: end } },
     });
 
     const regularExpenses = await this.prisma.expense.aggregate({
       _sum: { amount: true },
-      where: { branchId: BigInt(branchId), createdAt: { gte: start, lte: end } },
+      where: { ...this.branchWhere(branchId), createdAt: { gte: start, lte: end } },
     });
 
     const salaryPayments = await this.prisma.teacherSalaryPayment.aggregate({
       _sum: { amount: true },
-      where: { branchId: BigInt(branchId), createdAt: { gte: start, lte: end } },
+      where: { ...this.branchWhere(branchId), createdAt: { gte: start, lte: end } },
     });
 
     const student = toNumber(studentPayments._sum.amount ?? 0);
@@ -236,7 +244,7 @@ export class ReportService {
     };
   }
 
-  async getDailyPaymentReport(branchId: number, date: Date) {
+  async getDailyPaymentReport(branchId: number | null, date: Date) {
     const { start, end } = this.dayRange(date);
 
     const studentPayments = await this.prisma.payment.aggregate({
@@ -246,7 +254,7 @@ export class ReportService {
 
     const productSales = await this.prisma.productSale.aggregate({
       _sum: { totalAmount: true },
-      where: { branchId: BigInt(branchId), createdAt: { gte: start, lte: end } },
+      where: { ...this.branchWhere(branchId), createdAt: { gte: start, lte: end } },
     });
 
     const student = toNumber(studentPayments._sum.amount ?? 0);
@@ -262,7 +270,7 @@ export class ReportService {
     };
   }
 
-  async getMonthlyPaymentReport(branchId: number, year: number, month: number) {
+  async getMonthlyPaymentReport(branchId: number | null, year: number, month: number) {
     const { start, end } = this.monthRange(year, month);
 
     const studentPayments = await this.prisma.payment.aggregate({
@@ -272,7 +280,7 @@ export class ReportService {
 
     const productSales = await this.prisma.productSale.aggregate({
       _sum: { totalAmount: true },
-      where: { branchId: BigInt(branchId), createdAt: { gte: start, lte: end } },
+      where: { ...this.branchWhere(branchId), createdAt: { gte: start, lte: end } },
     });
 
     const student = toNumber(studentPayments._sum.amount ?? 0);
@@ -289,7 +297,7 @@ export class ReportService {
     };
   }
 
-  async getPaymentRangeReport(branchId: number, startDate: Date, endDate: Date) {
+  async getPaymentRangeReport(branchId: number | null, startDate: Date, endDate: Date) {
     const start = new Date(startDate);
     start.setUTCHours(0, 0, 0, 0);
     const end = new Date(endDate);
@@ -302,7 +310,7 @@ export class ReportService {
 
     const productSales = await this.prisma.productSale.aggregate({
       _sum: { totalAmount: true },
-      where: { branchId: BigInt(branchId), createdAt: { gte: start, lte: end } },
+      where: { ...this.branchWhere(branchId), createdAt: { gte: start, lte: end } },
     });
 
     const student = toNumber(studentPayments._sum.amount ?? 0);

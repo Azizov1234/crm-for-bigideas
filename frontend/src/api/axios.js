@@ -25,10 +25,6 @@ api.interceptors.request.use(
     const token = localStorage.getItem('token');
     if (token && token !== 'undefined' && token !== 'null') {
       config.headers.Authorization = `Bearer ${token}`;
-      // Debugging uchun
-      if (import.meta.env.DEV) {
-        console.log('Request with token:', config.url);
-      }
     }
     return config;
   },
@@ -42,21 +38,21 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     const status = error.response?.status;
-    const url = error.config?.url;
-    
-    console.error(`[API Error] ${status} - ${url}`, error.response?.data);
-    
-    // Faqat 401'da logout qil (token muddati o'tgan)
-    if (status === 401) {
-      console.warn('401 Unauthorized - Tokenning muddati o\'tgan');
+    const requestUrl = String(error.config?.url || '');
+    const isLoginRequest = requestUrl.includes('/auth/login');
+    const isRefreshRequest = requestUrl.includes('/auth/refresh');
+
+    // Faqat sessiya bilan bog'liq 401 holatlarida logout qilamiz.
+    // Login endpointidagi 401 (username/parol xato) bu yerda redirect qilinmasligi kerak.
+    if (status === 401 && !isLoginRequest && !isRefreshRequest) {
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       localStorage.removeItem('refreshToken');
-      window.location.href = '/login';
-    }
-    // 403'da ham logout qil lekin boshqacha xabar ayt
-    else if (status === 403) {
-      console.error('403 Forbidden - Ruxsat yo\'q');
+      localStorage.removeItem('loginTimestamp');
+
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
     }
     
     return Promise.reject(error);
@@ -64,3 +60,4 @@ api.interceptors.response.use(
 );
 
 export default api;
+

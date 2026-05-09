@@ -54,8 +54,7 @@ const Salary = () => {
       toast.success('Maosh to\'landi');
     },
     onError: (error) => {
-      console.error('Error paying salary:', error);
-      toast.error('Xatolik yuz berdi');
+toast.error('Xatolik yuz berdi');
     }
   });
 

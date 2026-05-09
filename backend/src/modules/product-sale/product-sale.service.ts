@@ -8,6 +8,14 @@ import { CreateProductSaleDto } from './dto/create-product-sale.dto';
 export class ProductSaleService {
   constructor(private readonly prisma: PrismaService) {}
 
+  private branchWhere(branchId: number | null) {
+    if (branchId === null) {
+      return {};
+    }
+
+    return { branchId: BigInt(branchId) };
+  }
+
   async getAllSalesByBranch(branchId: number) {
     const sales = await this.prisma.productSale.findMany({
       where: { branchId: BigInt(branchId) },
@@ -48,7 +56,7 @@ export class ProductSaleService {
     return sales.map((sale) => this.toDto(sale));
   }
 
-  async getSalesByDateRange(branchId: number, startDate: Date, endDate: Date) {
+  async getSalesByDateRange(branchId: number | null, startDate: Date, endDate: Date) {
     const start = new Date(startDate);
     start.setUTCHours(0, 0, 0, 0);
     const end = new Date(endDate);
@@ -56,7 +64,7 @@ export class ProductSaleService {
 
     const sales = await this.prisma.productSale.findMany({
       where: {
-        branchId: BigInt(branchId),
+        ...this.branchWhere(branchId),
         createdAt: { gte: start, lte: end },
       },
       include: { branch: true, student: true },

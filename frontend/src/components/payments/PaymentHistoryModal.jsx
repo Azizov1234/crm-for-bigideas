@@ -19,8 +19,7 @@ const PaymentHistoryModal = ({ isOpen, onClose, studentId, studentName }) => {
       const response = await studentsApi.getPaymentHistory(studentId);
       setPayments(response.data || []);
     } catch (error) {
-      console.error("Error fetching payment history:", error);
-      toast.error("To'lov tarixini yuklashda xatolik");
+toast.error("To'lov tarixini yuklashda xatolik");
     } finally {
       setLoading(false);
     }
@@ -40,8 +39,7 @@ const PaymentHistoryModal = ({ isOpen, onClose, studentId, studentName }) => {
         toast.success("To'lov o'chirildi");
         setPayments(prev => prev.filter(p => p.id !== paymentId));
       } catch (error) {
-        console.error("Error deleting payment:", error);
-        toast.error("O'chirishda xatolik yuz berdi");
+toast.error("O'chirishda xatolik yuz berdi");
       }
     }
   };
@@ -68,8 +66,7 @@ const PaymentHistoryModal = ({ isOpen, onClose, studentId, studentName }) => {
 
       setEditingId(null);
     } catch (error) {
-      console.error("Error updating payment:", error);
-      toast.error("Yangilashda xatolik yuz berdi");
+toast.error("Yangilashda xatolik yuz berdi");
     }
   };
 
@@ -191,3 +188,4 @@ const PaymentHistoryModal = ({ isOpen, onClose, studentId, studentName }) => {
 };
 
 export default PaymentHistoryModal;
+

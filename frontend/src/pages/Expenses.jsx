@@ -79,8 +79,7 @@ const Expenses = () => {
       }
       setIsModalOpen(false);
     } catch (error) {
-      console.error('Error saving expense:', error);
-      alert('Xatolik yuz berdi');
+alert('Xatolik yuz berdi');
     }
   };
 
@@ -89,8 +88,7 @@ const Expenses = () => {
       try {
         await deleteMutation.mutateAsync(id);
       } catch (error) {
-        console.error('Error deleting expense:', error);
-      }
+}
     }
   };
 
@@ -235,3 +233,4 @@ const Expenses = () => {
 };
 
 export default Expenses;
+

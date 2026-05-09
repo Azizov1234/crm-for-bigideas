@@ -128,8 +128,7 @@ const Teachers = () => {
       }
       setIsModalOpen(false);
     } catch (error) {
-      console.error('Error saving teacher:', error);
-      toast.error('Xatolik yuz berdi');
+toast.error('Xatolik yuz berdi');
     }
   };
 
@@ -148,8 +147,7 @@ const Teachers = () => {
         await deleteMutation.mutateAsync(id);
         toast.success("O'qituvchi muvaffaqiyatli o'chirildi");
       } catch (error) {
-        console.error('Error deleting teacher:', error);
-        const errorMessage = error.response?.data?.message || 'Xatolik yuz berdi';
+const errorMessage = error.response?.data?.message || 'Xatolik yuz berdi';
         toast.error(errorMessage);
         
         // Agar guruhlar mavjud bo'lsa, qo'shimcha ma'lumot
@@ -189,8 +187,7 @@ const Teachers = () => {
       setIsSalaryModalOpen(false);
       toast.success('To\'lov muvaffaqiyatli amalga oshirildi');
     } catch (error) {
-      console.error('Error paying salary:', error);
-      toast.error('Xatolik yuz berdi');
+toast.error('Xatolik yuz berdi');
     }
   };
 

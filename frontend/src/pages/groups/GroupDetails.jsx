@@ -85,8 +85,7 @@ const [attendanceDate, setAttendanceDate] = useState(
           toast.success("O'quvchi guruhga qo'shildi");
       },
       onError: (err) => {
-          console.error("Error adding student:", err);
-          toast.error(err.response?.data?.message || "Xatolik yuz berdi");
+toast.error(err.response?.data?.message || "Xatolik yuz berdi");
       }
   });
 
@@ -98,8 +97,7 @@ const [attendanceDate, setAttendanceDate] = useState(
           toast.success("O'quvchi guruhdan olib tashlandi");
       },
       onError: (err) => {
-          console.error("Error removing student:", err);
-          toast.error(err.response?.data?.message || "Xatolik yuz berdi");
+toast.error(err.response?.data?.message || "Xatolik yuz berdi");
       }
   });
 
@@ -132,10 +130,8 @@ const [attendanceDate, setAttendanceDate] = useState(
       setIsAttendanceModalOpen(false);
     },
     onError: (err) => {
-      console.error("Error marking attendance:", err);
-      toast.error("Davomatni saqlashda xatolik yuz berdi");
-      console.error("Backend error details:", err.response?.data);
-      toast.error(err.response?.data?.message || "Davomatni saqlashda xatolik yuz berdi");
+toast.error("Davomatni saqlashda xatolik yuz berdi");
+toast.error(err.response?.data?.message || "Davomatni saqlashda xatolik yuz berdi");
     }
   });
 
@@ -192,8 +188,7 @@ const [attendanceDate, setAttendanceDate] = useState(
     attendances
   };
 
-  console.log("Yuborilayotgan payload:", payload);
-  attendanceMutation.mutate(payload);
+attendanceMutation.mutate(payload);
 };
 
   const handleOpenAttendanceModal = () => {
@@ -213,8 +208,7 @@ const [attendanceDate, setAttendanceDate] = useState(
           );
           setStudentHistory(res.data || []);
       } catch (error) {
-          console.error("Error fetching student history:", error);
-          setStudentHistory([]);
+setStudentHistory([]);
       }
   };
 

@@ -15,28 +15,43 @@ const Dashboard = () => {
     staleTime: 5 * 60 * 1000, // 5 daqiqa cache
   });
 
+  const hasStats =
+    stats &&
+    typeof stats === 'object' &&
+    Object.keys(stats).length > 0;
+
+  const formatCount = (value) => {
+    if (value === null || value === undefined) return "Ma'lumot yo'q";
+    return String(value);
+  };
+
+  const formatMoney = (value) => {
+    if (value === null || value === undefined) return "Ma'lumot yo'q";
+    return `${Number(value).toLocaleString()} UZS`;
+  };
+
   const statCards = [
     {
       title: 'Jami O\'quvchilar',
-      value: stats?.totalStudents || '0',
+      value: formatCount(stats?.totalStudents),
       icon: FiUsers,
       bgColor: 'from-blue-500 to-blue-600',
     },
     {
       title: 'O\'qituvchilar',
-      value: stats?.totalTeachers || '0',
+      value: formatCount(stats?.totalTeachers),
       icon: FiUserCheck,
       bgColor: 'from-purple-500 to-purple-600',
     },
     {
       title: 'Oylik To\'lovlar',
-      value: `${stats?.monthlyRevenue?.toLocaleString() || '0'} UZS`,
+      value: formatMoney(stats?.monthlyRevenue),
       icon: FiCreditCard,
       bgColor: 'from-green-500 to-green-600',
     },
     {
       title: 'Umumiy Daromad',
-      value: `${stats?.totalRevenue?.toLocaleString() || '0'} UZS`,
+      value: formatMoney(stats?.totalRevenue),
       icon: FiTrendingUp,
       bgColor: 'from-orange-500 to-orange-600',
     },
@@ -73,6 +88,10 @@ const Dashboard = () => {
               </div>
             </div>
           ))
+        ) : !hasStats ? (
+          <div className="col-span-1 md:col-span-2 lg:col-span-4 bg-white rounded-xl shadow-md p-6 text-center text-gray-600">
+            Dashboard statistikasi mavjud emas.
+          </div>
         ) : (
           statCards.map((card, index) => {
             const Icon = card.icon;

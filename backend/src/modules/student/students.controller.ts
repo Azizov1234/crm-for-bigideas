@@ -8,6 +8,7 @@ import { ParseOptionalPositiveIntPipe } from '../../common/pipes/parse-optional-
 import { ParsePositiveIntPipe } from '../../common/pipes/parse-positive-int.pipe';
 import { ensureYearMonthPair } from '../../common/utils/date.util';
 import { CreateStudentDto } from './dto/create-student.dto';
+import { UpdateStudentPaymentDayDto } from './dto/update-student-payment-day.dto';
 import { StudentsService } from './students.service';
 
 const StudentPaymentStatusFilter = {
@@ -182,6 +183,17 @@ export class StudentsController {
     const existing = await this.studentsService.getStudentById(id);
     await this.branchAccessService.assertBranchAccess(username, existing.branchId);
     return this.studentsService.updateStudent(id, dto);
+  }
+
+  @Put(':id/payment-day')
+  async updateStudentPaymentDay(
+    @Param('id', ParsePositiveIntPipe) id: number,
+    @Body() dto: UpdateStudentPaymentDayDto,
+    @CurrentUser('username') username: string,
+  ) {
+    const existing = await this.studentsService.getStudentById(id);
+    await this.branchAccessService.assertBranchAccess(username, existing.branchId);
+    return this.studentsService.updateStudentPaymentDayOfMonth(id, dto.paymentDayOfMonth);
   }
 
   @Delete(':id(\\d+)')

@@ -2,7 +2,7 @@ import { BadRequestException, Injectable, NotFoundException } from '@nestjs/comm
 import { PaymentCategory, PaymentStatus, Prisma, StudentBillStatus } from '@prisma/client';
 import { PrismaService } from '../../core/prisma/prisma.service';
 import { toId, toNumber } from '../../common/utils/format.util';
-import { CreatePaymentDto } from './dto/payment.dto';
+import { CreatePaymentDto, UpdatePaymentDto } from './dto/payment.dto';
 
 @Injectable()
 export class PaymentService {
@@ -145,7 +145,7 @@ export class PaymentService {
     return this.toDto(payment);
   }
 
-  async updatePaymentAmount(id: number, newAmount: number) {
+  async updatePayment(id: number, dto: UpdatePaymentDto) {
     const payment = await this.prisma.payment.findUnique({
       where: { id: BigInt(id) },
       include: { student: true, group: true, branch: true },
@@ -155,13 +155,34 @@ export class PaymentService {
       throw new NotFoundException(`Payment not found with id: ${id}`);
     }
 
-    if (newAmount <= 0) {
+    if (
+      dto.amount === undefined &&
+      dto.paymentDate === undefined &&
+      dto.paymentDueDate === undefined
+    ) {
+      throw new BadRequestException(
+        "Yangilash uchun kamida bitta maydon yuboring: amount, paymentDate yoki paymentDueDate",
+      );
+    }
+
+    if (dto.amount !== undefined && dto.amount <= 0) {
       throw new BadRequestException("To'lov miqdori 0 dan katta bo'lishi kerak!");
+    }
+
+    const updateData: Prisma.PaymentUpdateInput = {};
+    if (dto.amount !== undefined) {
+      updateData.amount = dto.amount;
+    }
+    if (dto.paymentDate !== undefined) {
+      updateData.paymentDate = new Date(dto.paymentDate);
+    }
+    if (dto.paymentDueDate !== undefined) {
+      updateData.paymentDueDate = new Date(dto.paymentDueDate);
     }
 
     const updated = await this.prisma.payment.update({
       where: { id: payment.id },
-      data: { amount: newAmount },
+      data: updateData,
       include: { student: true, group: true, branch: true },
     });
 

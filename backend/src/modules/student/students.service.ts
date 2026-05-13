@@ -314,6 +314,22 @@ export class StudentsService {
     return this.convertToDto(student, period.year, period.month);
   }
 
+  async updateStudentPaymentDayOfMonth(id: number, paymentDayOfMonth: number) {
+    const existing = await this.prisma.student.findUnique({ where: { id: BigInt(id) } });
+    if (!existing || existing.deleted) {
+      throw new NotFoundException(`Student not found with id: ${id}`);
+    }
+
+    const student = await this.prisma.student.update({
+      where: { id: existing.id },
+      data: { paymentDayOfMonth },
+      include: { branch: true },
+    });
+
+    const period = this.resolvePeriod(undefined, undefined);
+    return this.convertToDto(student, period.year, period.month);
+  }
+
   async deleteStudent(id: number) {
     const existing = await this.prisma.student.findUnique({ where: { id: BigInt(id) } });
     if (!existing || existing.deleted) {

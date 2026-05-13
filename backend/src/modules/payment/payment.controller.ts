@@ -170,14 +170,14 @@ export class PaymentController {
   }
 
   @Put(':id(\\d+)')
-  async updatePaymentAmount(
+  async updatePayment(
     @Param('id', ParsePositiveIntPipe) id: number,
     @Body() dto: UpdatePaymentDto,
     @CurrentUser('username') username: string,
   ) {
     const existing = await this.paymentService.getPaymentById(id);
     await this.branchAccessService.assertBranchAccess(username, existing.branchId);
-    return this.paymentService.updatePaymentAmount(id, dto.amount);
+    return this.paymentService.updatePayment(id, dto);
   }
 
   @Delete(':id(\\d+)')

@@ -11,6 +11,15 @@ const PaymentHistoryModal = ({ isOpen, onClose, studentId, studentName }) => {
   const [loading, setLoading] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [editAmount, setEditAmount] = useState('');
+  const [editPaymentDate, setEditPaymentDate] = useState('');
+  const [editPaymentDueDate, setEditPaymentDueDate] = useState('');
+
+  const toInputDate = (value) => {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    return date.toISOString().slice(0, 10);
+  };
 
   const fetchHistory = async () => {
     if (!studentId) return;
@@ -47,24 +56,41 @@ toast.error("O'chirishda xatolik yuz berdi");
   const startEdit = (payment) => {
     setEditingId(payment.id);
     setEditAmount(payment.amount);
+    setEditPaymentDate(toInputDate(payment.paymentDate || payment.createdAt || payment.date));
+    setEditPaymentDueDate(toInputDate(payment.paymentDueDate || payment.dueDate));
   };
 
   const cancelEdit = () => {
     setEditingId(null);
     setEditAmount('');
+    setEditPaymentDate('');
+    setEditPaymentDueDate('');
   };
 
   const saveEdit = async (paymentId) => {
     try {
-      await paymentsApi.update(paymentId, { amount: parseFloat(editAmount) });
+      await paymentsApi.update(paymentId, {
+        amount: parseFloat(editAmount),
+        paymentDate: editPaymentDate,
+        paymentDueDate: editPaymentDueDate || undefined,
+      });
       toast.success("To'lov yangilandi");
 
       // Update local state
       setPayments(prev => prev.map(p =>
-        p.id === paymentId ? { ...p, amount: parseFloat(editAmount) } : p
+        p.id === paymentId
+          ? {
+              ...p,
+              amount: parseFloat(editAmount),
+              paymentDate: editPaymentDate || p.paymentDate,
+              paymentDueDate: editPaymentDueDate || null,
+            }
+          : p
       ));
 
       setEditingId(null);
+      setEditPaymentDate('');
+      setEditPaymentDueDate('');
     } catch (error) {
 toast.error("Yangilashda xatolik yuz berdi");
     }
@@ -107,10 +133,28 @@ toast.error("Yangilashda xatolik yuz berdi");
                 {payments.map((payment) => (
                   <tr key={payment.id} className="hover:bg-gray-50">
                     <td className="px-4 py-3 text-sm font-medium text-blue-600">
-                      {payment.paymentDate ? (payment.paymentDate.length > 7 ? payment.paymentDate.substring(0, 7) : payment.paymentDate) : '-'}
+                      {editingId === payment.id ? (
+                        <input
+                          type="date"
+                          value={editPaymentDate}
+                          onChange={(e) => setEditPaymentDate(e.target.value)}
+                          className="px-2 py-1 border rounded focus:ring-2 focus:ring-blue-500 outline-none"
+                        />
+                      ) : (
+                        payment.paymentDate ? (payment.paymentDate.length > 7 ? payment.paymentDate.substring(0, 7) : payment.paymentDate) : '-'
+                      )}
                     </td>
                     <td className="px-4 py-3 text-sm text-red-500">
-                      {payment.paymentDueDate ? new Date(payment.paymentDueDate).toLocaleDateString() : '-'}
+                      {editingId === payment.id ? (
+                        <input
+                          type="date"
+                          value={editPaymentDueDate}
+                          onChange={(e) => setEditPaymentDueDate(e.target.value)}
+                          className="px-2 py-1 border rounded focus:ring-2 focus:ring-blue-500 outline-none"
+                        />
+                      ) : (
+                        payment.paymentDueDate ? new Date(payment.paymentDueDate).toLocaleDateString() : '-'
+                      )}
                     </td>
                     <td className="px-4 py-3 text-xs text-gray-500">
                       {new Date(payment.createdAt || payment.date).toLocaleDateString()}

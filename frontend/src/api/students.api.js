@@ -39,6 +39,10 @@ export const studentsApi = {
     const branchId = getUserBranchId();
     return api.put(`/students/${id}`, { ...studentData, branchId });
   },
+
+  updatePaymentDay: (id, paymentDayOfMonth) => {
+    return api.put(`/students/${id}/payment-day`, { paymentDayOfMonth });
+  },
   
   delete: (id) => api.delete(`/students/${id}`),
   

@@ -27,6 +27,15 @@ const StudentDetails = () => {
 
   const [editingId, setEditingId] = useState(null);
   const [editAmount, setEditAmount] = useState("");
+  const [editPaymentDate, setEditPaymentDate] = useState("");
+  const [editPaymentDueDate, setEditPaymentDueDate] = useState("");
+
+  const toInputDate = (value) => {
+    if (!value) return "";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toISOString().slice(0, 10);
+  };
 
   /* ================= FETCH DATA ================= */
   useEffect(() => {
@@ -101,27 +110,42 @@ toast.error("Maʼlumotlarni yuklashda xatolik");
   const startEdit = (payment) => {
     setEditingId(payment.id);
     setEditAmount(payment.amount);
+    setEditPaymentDate(toInputDate(payment.paymentDate || payment.createdAt || payment.date));
+    setEditPaymentDueDate(toInputDate(payment.paymentDueDate || payment.dueDate));
   };
 
   const cancelEdit = () => {
     setEditingId(null);
     setEditAmount("");
+    setEditPaymentDate("");
+    setEditPaymentDueDate("");
   };
 
   const saveEdit = async (paymentId) => {
     try {
       await paymentsApi.update(paymentId, {
-        amount: Number(editAmount)
+        amount: Number(editAmount),
+        paymentDate: editPaymentDate,
+        paymentDueDate: editPaymentDueDate || undefined
       });
 
       setPaymentHistory((prev) =>
         prev.map((p) =>
-          p.id === paymentId ? { ...p, amount: Number(editAmount) } : p
+          p.id === paymentId
+            ? {
+                ...p,
+                amount: Number(editAmount),
+                paymentDate: editPaymentDate || p.paymentDate,
+                paymentDueDate: editPaymentDueDate || null
+              }
+            : p
         )
       );
 
       toast.success("To‘lov yangilandi");
       setEditingId(null);
+      setEditPaymentDate("");
+      setEditPaymentDueDate("");
     } catch {
       toast.error("Yangilashda xatolik");
     }
@@ -247,11 +271,29 @@ toast.error("Maʼlumotlarni yuklashda xatolik");
                     return (
                       <tr key={p.id} className="border-b hover:bg-gray-50">
                         <td className="px-3 py-2">
-                          {new Date(p.createdAt || p.date).toLocaleDateString()}
+                          {editingId === p.id ? (
+                            <input
+                              type="date"
+                              value={editPaymentDate}
+                              onChange={(e) => setEditPaymentDate(e.target.value)}
+                              className="border rounded px-2 py-1"
+                            />
+                          ) : (
+                            formatDate(p.paymentDate || p.createdAt || p.date)
+                          )}
                         </td>
 
                         <td className="px-3 py-2">
-                          {formatDate(p.paymentDueDate || p.dueDate)}
+                          {editingId === p.id ? (
+                            <input
+                              type="date"
+                              value={editPaymentDueDate}
+                              onChange={(e) => setEditPaymentDueDate(e.target.value)}
+                              className="border rounded px-2 py-1"
+                            />
+                          ) : (
+                            formatDate(p.paymentDueDate || p.dueDate)
+                          )}
                         </td>
 
                         <td className="px-3 py-2 font-medium">

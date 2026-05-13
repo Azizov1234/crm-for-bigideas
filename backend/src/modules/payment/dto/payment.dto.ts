@@ -60,9 +60,20 @@ export class CreatePaymentDto {
 }
 
 export class UpdatePaymentDto {
-  @ApiProperty({ example: 500000, minimum: 0.01 })
+  @ApiPropertyOptional({ example: 500000, minimum: 0.01 })
   @Type(() => Number)
+  @IsOptional()
   @IsNumber()
   @Min(0.01)
-  amount!: number;
+  amount?: number;
+
+  @ApiPropertyOptional({ example: '2026-05-01' })
+  @IsOptional()
+  @IsDateString()
+  paymentDate?: string;
+
+  @ApiPropertyOptional({ example: '2026-05-10' })
+  @IsOptional()
+  @IsDateString()
+  paymentDueDate?: string;
 }

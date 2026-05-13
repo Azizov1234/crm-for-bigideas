@@ -204,6 +204,8 @@ export class GroupsService {
         parentPhoneNumber: string | null;
         totalPaidInMonth: number;
         tuitionFee: number;
+        teacherSalaryAmount: number;
+        paymentDayOfMonth: number | null;
         remainingAmount: number;
         paymentStatus: string;
         enrollmentId: number | null;
@@ -278,6 +280,8 @@ export class GroupsService {
           parentPhoneNumber: enrollment.student.parentPhoneNumber,
           totalPaidInMonth: totalPaid,
           tuitionFee,
+          teacherSalaryAmount: toNumber(enrollment.teacherSalaryAmount ?? 0),
+          paymentDayOfMonth: enrollment.student.paymentDayOfMonth,
           remainingAmount: remaining,
           paymentStatus,
           enrollmentId: toId(enrollment.id),
